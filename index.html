@@ -1,0 +1,267 @@
+```html
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NOVA 4.0 | The Singularity</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/base16/hardcore.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        nova: {
+                            bg: '#020408',
+                            surface: '#0a0f18',
+                            border: '#161f30',
+                            primary: '#7c3aed',
+                            secondary: '#3b82f6',
+                            text: '#f8fafc'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+        body { background-color: #020408; color: #f8fafc; font-family: 'Plus Jakarta Sans', sans-serif; overflow: hidden; }
+        .glass { background: rgba(10, 15, 24, 0.75); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.05); }
+        .chat-area { scrollbar-width: thin; scrollbar-color: #1e293b transparent; }
+        .chat-area::-webkit-scrollbar { width: 4px; }
+        .chat-area::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 10px; }
+        .prose pre { background: #010409 !important; border: 1px solid #161f30; border-radius: 1rem; padding: 1rem; margin: 1rem 0; overflow-x: auto; }
+        .input-glow:focus-within { border-color: #7c3aed; box-shadow: 0 0 20px rgba(124, 58, 237, 0.15); }
+        @keyframes scan { 0% { transform: translateY(-100%); } 100% { transform: translateY(100%); } }
+        .loading-bar { position: relative; overflow: hidden; }
+        .loading-bar::after { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, #7c3aed, transparent); animation: scan 1.5s linear infinite; }
+    </style>
+</head>
+<body class="h-screen flex flex-col md:flex-row">
+
+    <!-- Sidebar -->
+    <aside class="w-80 glass border-r border-nova-border hidden md:flex flex-col z-50">
+        <div class="p-8 h-full flex flex-col">
+            <div class="flex items-center gap-4 mb-10">
+                <div class="w-12 h-12 bg-gradient-to-tr from-nova-primary to-nova-secondary rounded-2xl flex items-center justify-center shadow-lg shadow-nova-primary/20">
+                    <i data-lucide="brain" class="text-white w-7 h-7"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold tracking-tighter">NOVA 4.0</h1>
+                    <p class="text-[10px] font-bold text-nova-primary tracking-[0.2em] uppercase">The Singularity</p>
+                </div>
+            </div>
+
+            <button onclick="window.location.reload()" class="w-full flex items-center justify-center gap-2 py-4 bg-white/5 hover:bg-white/10 rounded-2xl border border-white/5 transition-all font-bold text-sm mb-8">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i> Yeni Başlat
+            </button>
+
+            <div class="flex-1 overflow-y-auto space-y-6">
+                <div>
+                    <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-4 px-2">Yetenekler</p>
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-3 px-4 py-3 text-slate-400 bg-white/5 rounded-xl border border-white/5">
+                            <i data-lucide="code" class="w-4 h-4 text-nova-primary"></i>
+                            <span class="text-xs font-bold">Kodlama Dehası</span>
+                        </div>
+                        <div class="flex items-center gap-3 px-4 py-3 text-slate-400 bg-white/5 rounded-xl border border-white/5">
+                            <i data-lucide="layout" class="w-4 h-4 text-nova-primary"></i>
+                            <span class="text-xs font-bold">Oyun Motoru</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-6 border-t border-nova-border">
+                <button onclick="toggleSettings()" class="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 transition-all">
+                    <div class="w-8 h-8 rounded-full bg-nova-primary flex items-center justify-center text-white font-bold text-xs uppercase" id="avatar-initial">P</div>
+                    <span id="sidebar-name" class="text-xs font-bold truncate">Patron</span>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="flex-1 flex flex-col relative h-full">
+        <div id="chat-box" class="flex-1 overflow-y-auto chat-area px-4 py-8 md:px-20 space-y-8">
+            <div id="welcome" class="h-full flex flex-col items-center justify-center max-w-xl mx-auto text-center space-y-6">
+                <div class="w-20 h-20 bg-nova-primary/10 rounded-full flex items-center justify-center border border-nova-primary/20 animate-pulse">
+                    <i data-lucide="shield-check" class="w-10 h-10 text-nova-primary"></i>
+                </div>
+                <h2 class="text-4xl font-extrabold tracking-tight italic" id="welcome-title">Hoş geldin Patron.</h2>
+                <p class="text-slate-400 leading-relaxed font-medium">Sistem zırhlı ve hata korumalı. Kodlama, matematik ve sanat için Nova Singularity Core emrinde.</p>
+            </div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="p-4 md:p-10">
+            <div class="max-w-4xl mx-auto">
+                <div id="file-info" class="hidden flex items-center gap-2 bg-nova-primary/20 text-nova-primary px-3 py-1.5 rounded-full border border-nova-primary/30 text-[10px] font-black uppercase mb-4 w-fit">
+                    <i data-lucide="file" class="w-3 h-3"></i> <span id="file-name-label">...</span>
+                    <button onclick="clearFile()" class="ml-2 hover:text-white"><i data-lucide="x" class="w-3 h-3"></i></button>
+                </div>
+
+                <div class="input-glow rounded-[28px] glass border border-white/10 p-2 flex items-end">
+                    <button id="btn-file" class="w-12 h-12 flex items-center justify-center text-slate-400 hover:text-white transition-all"><i data-lucide="paperclip"></i></button>
+                    <input type="file" id="file-input" class="hidden">
+                    <textarea id="user-input" rows="1" class="w-full bg-transparent border-none focus:ring-0 p-4 text-white placeholder-slate-500 resize-none font-medium text-sm" placeholder="Nova'ya bir talimat ver..."></textarea>
+                    <button id="btn-send" class="w-12 h-12 bg-nova-primary text-white rounded-2xl flex items-center justify-center shadow-lg shadow-nova-primary/30 hover:scale-105 active:scale-95 transition-all shrink-0 mb-0.5 mr-0.5"><i data-lucide="arrow-up" class="w-6 h-6"></i></button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal -->
+    <div id="modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-[100] hidden flex items-center justify-center p-6">
+        <div class="glass w-full max-w-sm rounded-[32px] p-8">
+            <h3 class="text-xl font-bold mb-6">Kullanıcı Ayarları</h3>
+            <input type="text" id="name-input" class="w-full bg-white/5 border border-white/10 rounded-xl p-3 text-white outline-none mb-6 focus:border-nova-primary" placeholder="Adınız...">
+            <button onclick="saveName()" class="w-full py-4 bg-nova-primary text-white rounded-xl font-bold">Kaydet</button>
+        </div>
+    </div>
+
+    <script>
+        // CORE CONFIG - YEMİNLİ HATA KORUMASI
+        const apiKey = ""; 
+        const models = [
+            "gemini-2.0-flash-exp", 
+            "gemini-1.5-flash",
+            "gemini-2.0-flash-preview-09-2025",
+            "gemini-pro"
+        ];
+        
+        let userName = localStorage.getItem('nova_user_v4') || "Patron";
+        let file = null;
+
+        function updateUI() {
+            document.getElementById('welcome-title').innerText = `Hoş geldin ${userName}.`;
+            document.getElementById('sidebar-name').innerText = userName;
+            document.getElementById('avatar-initial').innerText = userName.charAt(0);
+        }
+
+        lucide.createIcons();
+        updateUI();
+
+        function toggleSettings() { document.getElementById('modal').classList.toggle('hidden'); }
+        function saveName() {
+            const val = document.getElementById('name-input').value.trim();
+            if(val) { userName = val; localStorage.setItem('nova_user_v4', val); updateUI(); toggleSettings(); }
+        }
+
+        const input = document.getElementById('user-input');
+        input.addEventListener('input', () => { input.style.height = 'auto'; input.style.height = input.scrollHeight + 'px'; });
+
+        document.getElementById('btn-file').onclick = () => document.getElementById('file-input').click();
+        document.getElementById('file-input').onchange = (e) => {
+            if(e.target.files[0]) {
+                file = e.target.files[0];
+                document.getElementById('file-name-label').innerText = file.name;
+                document.getElementById('file-info').classList.remove('hidden');
+            }
+        };
+
+        function clearFile() { file = null; document.getElementById('file-info').classList.add('hidden'); }
+
+        function addMessage(role, text, isSpecial = false) {
+            document.getElementById('welcome').classList.add('hidden');
+            const div = document.createElement('div');
+            div.className = `flex ${role === 'user' ? 'justify-end' : 'justify-start'} animate-in fade-in slide-in-from-bottom-2 duration-300 mb-6`;
+            
+            if(role === 'user') {
+                div.innerHTML = `<div class="max-w-[85%] bg-nova-primary/10 border border-nova-primary/20 px-5 py-3 rounded-2xl rounded-tr-none text-white text-sm">${text}</div>`;
+            } else {
+                div.innerHTML = `
+                    <div class="flex gap-3 max-w-[95%]">
+                        <div class="w-8 h-8 bg-nova-primary rounded-lg flex items-center justify-center shrink-0 border border-white/10 shadow-lg"><i data-lucide="sparkles" class="w-4 h-4 text-white"></i></div>
+                        <div class="glass px-6 py-4 rounded-2xl rounded-tl-none prose prose-invert prose-sm max-w-full overflow-x-hidden">
+                            ${isSpecial ? text : marked.parse(text)}
+                        </div>
+                    </div>
+                `;
+            }
+            document.getElementById('chat-box').appendChild(div);
+            document.getElementById('chat-box').scrollTop = document.getElementById('chat-box').scrollHeight;
+            lucide.createIcons();
+            hljs.highlightAll();
+        }
+
+        async function fetchResponse(prompt, index = 0) {
+            if(index >= models.length) throw new Error("Tüm modeller geçici olarak meşgul.");
+            
+            const model = models[index];
+            const systemMsg = `Sen NOVA 4.0: Absolute Intellect'sin. Kullanıcıya "${userName}" olarak hitap et. Python, C++, C#, JS, HTML uzmanısın. Yanıtların her zaman profesyonel ve deha seviyesinde olsun.`;
+
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }],
+                        systemInstruction: { parts: [{ text: systemMsg }] }
+                    })
+                });
+
+                if(!res.ok) return fetchResponse(prompt, index + 1);
+                const data = await res.json();
+                return data.candidates[0].content.parts[0].text;
+            } catch {
+                return fetchResponse(prompt, index + 1);
+            }
+        }
+
+        async function submit() {
+            const val = input.value.trim();
+            if(!val && !file) return;
+
+            const finalPrompt = file ? `[DOSYA: ${file.name}] ${val}` : val;
+            addMessage('user', val || `${file.name} yükleniyor...`);
+            input.value = '';
+            input.style.height = 'auto';
+            clearFile();
+
+            const loaderId = 'ld-' + Date.now();
+            const loader = document.createElement('div');
+            loader.id = loaderId;
+            loader.className = "flex items-center gap-3 px-10 animate-pulse";
+            loader.innerHTML = `<div class="w-5 h-5 border-2 border-nova-primary border-t-transparent rounded-full animate-spin"></div><span class="text-[10px] font-black text-nova-primary uppercase tracking-[0.2em]">Analiz Ediliyor...</span>`;
+            document.getElementById('chat-box').appendChild(loader);
+
+            try {
+                if(val.toLowerCase().startsWith('/görsel')) {
+                    const p = val.replace('/görsel','').trim() || "Futuristic digital art masterpiece";
+                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${apiKey}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ instances: { prompt: p }, parameters: { sampleCount: 1 } })
+                    });
+                    const d = await res.json();
+                    const url = `data:image/png;base64,${d.predictions[0].bytesBase64Encoded}`;
+                    document.getElementById(loaderId).remove();
+                    addMessage('nova', `<img src="${url}" class="rounded-xl w-full border border-white/5 shadow-2xl" />`, true);
+                } else {
+                    const text = await fetchResponse(finalPrompt);
+                    document.getElementById(loaderId).remove();
+                    addMessage('nova', text);
+                }
+            } catch(e) {
+                document.getElementById(loaderId).remove();
+                addMessage('nova', `Üzgünüm ${userName}, çekirdek bağlantıda bir titreme oldu. Lütfen tekrar dene.`);
+            }
+        }
+
+        document.getElementById('btn-send').onclick = submit;
+        input.onkeydown = (e) => { if(e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } };
+    </script>
+</body>
+</html>
+
+```
